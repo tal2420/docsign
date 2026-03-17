@@ -1,0 +1,22 @@
+services:
+  docsign:
+    build: .
+    ports:
+      - "3005:3000"
+    environment:
+      - DATABASE_URL=file:/app/prisma/dev.db
+      - NEXTAUTH_SECRET=change-me-use-a-random-string
+      - NEXTAUTH_URL=http://localhost:3005
+      - PUBLIC_URL=https://your-domain.com
+      - UPLOADS_DIR=/app/uploads
+      - INVITE_CODE=change-me
+      - RESEND_API_KEY=
+      - EMAIL_FROM=DocSign <noreply@your-domain.com>
+    volumes:
+      - docsign-data:/app/prisma
+      - docsign-uploads:/app/uploads
+    restart: unless-stopped
+
+volumes:
+  docsign-data:
+  docsign-uploads:

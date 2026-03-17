@@ -1,0 +1,69 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String     @id @default(uuid())
+  name         String
+  email        String     @unique
+  passwordHash String
+  createdAt    DateTime   @default(now())
+  documents    Document[]
+}
+
+model Document {
+  id        String           @id @default(uuid())
+  title     String
+  fileName  String
+  filePath  String
+  status    String           @default("draft") // draft, pending, completed
+  ownerId   String
+  owner     User             @relation(fields: [ownerId], references: [id])
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @updatedAt
+  fields    SignatureField[]
+  invitations Invitation[]
+  auditLogs AuditLog[]
+}
+
+model SignatureField {
+  id                 String    @id @default(uuid())
+  documentId         String
+  document           Document  @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  page               Int
+  x                  Float
+  y                  Float
+  width              Float
+  height             Float
+  assignedEmail      String
+  signedAt           DateTime?
+  signatureImagePath String?
+}
+
+model Invitation {
+  id         String    @id @default(uuid())
+  documentId String
+  document   Document  @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  email      String
+  token      String    @unique
+  status     String    @default("pending") // pending, signed, declined
+  sentAt     DateTime  @default(now())
+  signedAt   DateTime?
+}
+
+model AuditLog {
+  id         String   @id @default(uuid())
+  documentId String
+  document   Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  action     String
+  actorEmail String
+  ipAddress  String?
+  metadata   String?  // JSON string
+  createdAt  DateTime @default(now())
+}
